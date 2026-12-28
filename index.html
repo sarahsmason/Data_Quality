@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patient Records Data Quality Monitor | Power BI work sample</title>
+<meta name="description" content="A Power BI work sample that finds which patient records need review, where they are, and what to fix. Uses sample data.">
+<style>
+  :root {
+    --ink: #111; --text: #333; --muted: #5c5c5c; --line: #d9d9d9;
+    --page: #fff; --soft: #f5f5f5; --accent: #6b007b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text);
+    font: 17px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+  header { background: #000; color: #fff; padding: 56px 0 48px; }
+  header p { max-width: 42em; margin: 0; color: #dcdcdc; font-size: 19px; }
+  h1 { margin: 0 0 14px; font-size: clamp(30px, 5vw, 46px); line-height: 1.15; }
+  h2 { margin: 0 0 14px; color: var(--ink); font-size: 27px; line-height: 1.25; }
+  h3 { margin: 0 0 6px; color: var(--ink); font-size: 18px; }
+  section { padding: 44px 0; border-bottom: 1px solid var(--line); }
+  section > .wrap > p { max-width: 42em; }
+  .notice { background: var(--soft); border-bottom: 1px solid var(--line); padding: 12px 0; font-size: 15px; }
+  figure { margin: 24px 0 0; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+  figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 28px 0 0; padding: 0; list-style: none; }
+  .facts li { border-top: 3px solid var(--ink); padding-top: 12px; }
+  .facts strong { display: block; color: var(--ink); font-size: 34px; line-height: 1.2; }
+  .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 40px; margin-top: 24px; }
+  .choices p { margin: 0; }
+  .scroll { overflow-x: auto; margin-top: 20px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; padding-bottom: 8px; color: var(--muted); font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); }
+  thead th { color: var(--ink); border-bottom: 2px solid var(--ink); }
+  tbody th { font-weight: 600; }
+  pre { margin: 12px 0 0; padding: 18px; overflow-x: auto; background: var(--soft); border: 1px solid var(--line); font: 14px/1.55 Consolas, Menlo, monospace; }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  .embed { position: relative; width: 100%; aspect-ratio: 16 / 9.6; margin-top: 22px; border: 1px solid var(--line); }
+  .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  a { color: var(--accent); }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: 15px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 720px) {
+    .facts, .choices { grid-template-columns: 1fr; }
+    header { padding: 40px 0 36px; }
+    section { padding: 34px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Patient Records Data Quality Monitor</h1>
+    <p>A Power BI report that shows which patient records need review, which department to look at first, and what to fix in each record.</p>
+  </div>
+</header>
+
+<div class="notice">
+  <div class="wrap"><strong>Sample data.</strong> The 50 records are made up for practice. They are not real patients.</div>
+</div>
+
+<main>
+  <section>
+    <div class="wrap">
+      <h2>One in five records needs review</h2>
+      <p>Primary Care is the place to start. It has the most records needing review and the highest rate. The gap is small, though: 4 records, against 3 in Cardiology.</p>
+      <ul class="facts">
+        <li><strong>10 of 50</strong> records need review (20%)</li>
+        <li><strong>31%</strong> of Primary Care records need review (4 of 13)</li>
+        <li><strong>80%</strong> quality score, 18 points under the 98% target</li>
+      </ul>
+      <figure>
+        <a href="dashboard.png"><img src="dashboard.png" width="1099" height="619" alt="Dashboard page. A summary line, four cards, three filters, and a chart comparing records for review with total records for each month."></a>
+        <figcaption>The dashboard. Columns show records needing review. Black marks show all records for that month. Select the image to enlarge it.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- LIVE REPORT: stays hidden until you add your link at the bottom of this file. -->
+  <section id="live" hidden>
+    <div class="wrap">
+      <h2>Try the live report</h2>
+      <p>Filter by department, visit month or issue type. The summary line and cards update as you go.</p>
+      <div class="embed"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>From finding problems to fixing them</h2>
+      <p>The second page is a work list. It groups the 10 records by month and department, and names the fix and the record IDs for each group.</p>
+      <figure>
+        <a href="action-report.png"><img src="action-report.png" width="1099" height="619" alt="Action report page. A table of records needing review with counts for each issue and a required action."></a>
+        <figcaption>The action report. Half of the records have an invalid visit date, and half are missing a date of birth.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>One rule changed the answer</h2>
+      <p>At first, any patient ID that appeared twice counted as an error. That flagged four records, but each had a different visit date from the earlier one, so they looked like return visits. I changed the rule: a repeat counts only when the visit date matches too.</p>
+      <div class="scroll">
+        <table>
+          <caption>The same 50 records under each rule</caption>
+          <thead><tr><th scope="col">Result</th><th scope="col">Any repeated ID</th><th scope="col">Same ID and same date</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Records needing review</th><td>14 (28%)</td><td>10 (20%)</td></tr>
+            <tr><th scope="row">Quality score</th><td>72%</td><td>80%</td></tr>
+            <tr><th scope="row">Highest review rate</th><td>Dermatology, 43%</td><td>Primary Care, 31%</td></tr>
+            <tr><th scope="row">Dermatology's rate</th><td>43%, the highest</td><td>14%, the lowest</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The first rule would have sent people to the wrong department.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Other choices I made</h2>
+      <div class="choices">
+        <div><h3>Keep the bad values</h3><p>Dates such as 2026-02-30 can't load as dates. Power Query saves the original text in its own column, so the error can still be traced.</p></div>
+        <div><h3>Show problems next to volume</h3><p>Each month shows records needing review against all records. Both use one scale, so a small month doesn't look worse than it is.</p></div>
+        <div><h3>Protect the scores from filters</h3><p>Filtering to one issue type doesn't change Validity or the quality score. Otherwise, picking an issue would make the scores look far worse.</p></div>
+        <div><h3>Set a target</h3><p>The quality score is compared with a 98% benchmark. I chose that figure for this sample. A real one should come from the organization.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p>Power Query cleans the data, DAX formulas apply the rules, and the report pages show the results. Each record gets one label:</p>
+      <details open>
+        <summary>Issue Type, the rule behind every count</summary>
+<pre><code>Issue Type =
+VAR p = 'Patient Visits'[patient_id]
+VAR r = 'Patient Visits'[record_id]
+VAR d = 'Patient Visits'[visit_date]
+RETURN
+    SWITCH(
+        TRUE(),
+        ISBLANK( 'Patient Visits'[date_of_birth] ), "Missing DOB",
+        'Patient Visits'[Visit Month] = "Invalid date", "Invalid date",
+        NOT ISEMPTY(
+            FILTER(
+                'Patient Visits',
+                'Patient Visits'[patient_id] = p
+                    &amp;&amp; 'Patient Visits'[visit_date] = d
+                    &amp;&amp; 'Patient Visits'[record_id] &lt; r
+            )
+        ), "Repeat ID",
+        "No issue"
+    )</code></pre>
+      </details>
+      <details>
+        <summary>Quality Score %, compared with the target</summary>
+<pre><code>Quality Score % =
+CALCULATE(
+    1 - [% Records for Review],
+    REMOVEFILTERS( 'Patient Visits'[Issue Type] )
+)</code></pre>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Limits</h2>
+      <p>Fifty records is a small sample, so one or two records can change a department's rate. The results show where to look first. They don't prove that a department has a problem.</p>
+      <p>The data cutoff is fixed at 12/28/2026. Visits after that date count as invalid until the cutoff is updated.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Built in Power BI Desktop with help from Claude, an AI assistant. I set the rules, target and design direction. Claude helped write the formulas and build the pages.</p>
+  </div>
+</footer>
+
+<script>
+  // LIVE REPORT: paste your Power BI "Publish to web" link between the quotes, then save.
+  // Use only the link (it starts with https://app.powerbi.com/view), not the whole iframe code.
+  const REPORT_LINK = "";
+
+  if (REPORT_LINK.startsWith("https://app.powerbi.com/")) {
+    const frame = document.createElement("iframe");
+    frame.src = REPORT_LINK;
+    frame.title = "Patient Records Data Quality Monitor, live Power BI report";
+    frame.allowFullscreen = true;
+    document.querySelector("#live .embed").append(frame);
+    document.getElementById("live").hidden = false;
+  }
+</script>
+</body>
+</html>
