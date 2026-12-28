@@ -76,7 +76,7 @@
         <li><strong>80%</strong> quality score, 18 points under the 98% target</li>
       </ul>
       <figure>
-        <a href="dashboard.png"><img src="dashboard.png" width="1099" height="619" alt="Dashboard page. A summary line, four cards, three filters, and a chart comparing records for review with total records for each month."></a>
+        <a href="dashboard.png"><img src="dashboard.png" width="1522" height="855" alt="Dashboard page. A summary line, four cards, three filters, and a chart comparing records for review with total records for each month."></a>
         <figcaption>The dashboard. Columns show records needing review. Black marks show all records for that month. Select the image to enlarge it.</figcaption>
       </figure>
     </div>
@@ -105,7 +105,7 @@
   <section>
     <div class="wrap">
       <h2>One rule changed the answer</h2>
-      <p>At first, any patient ID that appeared twice counted as an error. That flagged four records, but each had a different visit date from the earlier one, so they looked like return visits. I changed the rule: a repeat counts only when the visit date matches too.</p>
+      <p>At first, any patient ID that appeared twice counted as an error. That flagged four records, but each had a different visit date from the earlier one. I changed the rule: a different visit date makes an entry unique and valid, not a duplicate record.</p>
       <div class="scroll">
         <table>
           <caption>The same 50 records under each rule</caption>
@@ -175,7 +175,7 @@ CALCULATE(
     <div class="wrap">
       <h2>Limits</h2>
       <p>Fifty records is a small sample, so one or two records can change a department's rate. The results show where to look first. They don't prove that a department has a problem.</p>
-      <p>The data cutoff is fixed at 12/28/2026. Visits after that date count as invalid until the cutoff is updated.</p>
+      <p>Valid visit dates in this report only run from 1/1/2026 to 12/28/2026.</p>
     </div>
   </section>
 </main>
